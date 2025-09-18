@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CRUD Advanced - Product Dashboard</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS for Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>لوحة إدارة المنتجات</h1>
+      <p>CRUD + تقارير + رسوم بيانية متقدمة</p>
+    </header>
+
+    <main class="main-grid">
+      <!-- Form & controls -->
+      <section class="panel panel-form">
+        <h2>إضافة / تعديل منتج</h2>
+        <div class="form-row">
+          <input id="title" type="text" placeholder="Title" />
+          <input id="category" type="text" placeholder="Category" />
+        </div>
+        <div class="form-row">
+          <input id="price" type="number" placeholder="Price" oninput="getTotal()" />
+          <input id="taxes" type="number" placeholder="Taxes" oninput="getTotal()" />
+          <input id="ads" type="number" placeholder="Ads" oninput="getTotal()" />
+          <input id="discount" type="number" placeholder="Discount" oninput="getTotal()" />
+        </div>
+        <div class="form-row">
+          <small id="total">Total: 0</small>
+          <input id="count" type="number" placeholder="Count" min="1" />
+        </div>
+        <div class="form-row">
+          <button id="submit">Create</button>
+          <button id="clearData">Clear</button>
+        </div>
+
+        <hr />
+
+        <h3>بحث وفلترة</h3>
+        <div class="form-row">
+          <input id="search" type="text" placeholder="Search by title or category" />
+          <select id="filterCategory">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <input id="minPrice" type="number" placeholder="Min Price" />
+          <input id="maxPrice" type="number" placeholder="Max Price" />
+          <button id="applyPriceFilter">Apply Price Filter</button>
+        </div>
+
+        <hr />
+
+        <div class="form-row wrap">
+          <button id="undoButton">Undo</button>
+          <button id="redoButton">Redo</button>
+          <button id="deleteAll">Delete All</button>
+        </div>
+
+        <hr />
+
+        <div class="form-row wrap">
+          <button id="exportExcel">Export Excel</button>
+          <button id="exportPDF">Export PDF</button>
+          <label class="file-btn">
+            <input id="importFile" type="file" accept=".json,.xlsx,.csv" />
+            Import
+          </label>
+        </div>
+
+        <hr />
+        <div class="theme-row">
+          <button id="autoTheme">Auto Theme</button>
+          <button id="darkModeToggle">Toggle Dark</button>
+          <button id="blueModeToggle">Toggle Blue</button>
+        </div>
+      </section>
+
+      <!-- Stats + Table -->
+      <section class="panel panel-data">
+        <h2>الإحصائيات</h2>
+        <div class="stats-cards">
+          <div class="card"><h4>Total</h4><p id="totalProducts">0</p></div>
+          <div class="card"><h4>Max Price</h4><p id="maxPriceStat">0</p></div>
+          <div class="card"><h4>Min Price</h4><p id="minPriceStat">0</p></div>
+          <div class="card"><h4>Avg Price</h4><p id="avgPrice">0</p></div>
+        </div>
+
+        <h2>المنتجات</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th onclick="sortData('title')">Title ▲/▼</th>
+                <th onclick="sortData('price')">Price ▲/▼</th>
+                <th>Taxes</th>
+                <th>Ads</th>
+                <th>Discount</th>
+                <th>Total</th>
+                <th onclick="sortData('category')">Category ▲/▼</th>
+                <th>Update</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Chart controls + canvas -->
+      <section class="panel panel-chart">
+        <h2>الرسوم البيانية</h2>
+
+        <div class="chart-controls">
+          <div>
+            <label>Chart Type</label>
+            <select id="chartType">
+              <option value="bar">Bar</option>
+              <option value="stackedBar">Stacked Bar</option>
+              <option value="line">Line</option>
+              <option value="pie">Pie</option>
+              <option value="doughnut">Doughnut</option>
+              <option value="polarArea">Polar Area</option>
+              <option value="radar">Radar</option>
+              <option value="bubble">Bubble</option>
+              <option value="scatter">Scatter</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Color Mode</label>
+            <select id="colorMode">
+              <option value="single">Single Color</option>
+              <option value="auto">Auto Palette</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Primary Color</label>
+            <input id="chartColor" type="color" value="#66ff99" />
+          </div>
+
+          <div>
+            <label>Filter Category</label>
+            <select id="chartFilterCategory">
+              <option value="all">All</option>
+            </select>
+          </div>
+
+          <div>
+            <button id="refreshChart">Refresh Chart</button>
+            <button id="downloadChart">Download PNG</button>
+          </div>
+        </div>
+
+        <div class="chart-container small">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Made with ♥ — Advanced CRUD & Charts</p>
+    </footer>
+  </div>
+
+  <!-- JS -->
+  <script src="main.js" defer></script>
+</body>
+</html>
